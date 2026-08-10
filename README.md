@@ -1,7 +1,7 @@
 # Mintlify + Nx example
 
-An example Nx monorepo containing a publishable media playback library and a
-versioned Mintlify documentation site.
+An example Nx monorepo containing a publishable media playback framework, an
+internal Media SDK, and a Mintlify documentation site.
 
 ## Prerequisites
 
@@ -37,11 +37,15 @@ The documentation preview is available at `http://localhost:3000`.
 ```text
 .
 ├── libs/
-│   └── media-playback-framework/  # Publishable Nx library
+│   └── media-playback-framework/
+│       ├── docs/                  # Next and released library documentation
+│       └── src/                   # Publishable Nx library source
+│   └── media-sdk/
+│       ├── docs/                  # Non-versioned SDK documentation
+│       └── src/                   # Internal SDK source
 ├── docs/
-│   ├── next/                      # Unreleased docs and generated API
-│   ├── v0.1/                      # Legacy documentation snapshot
-│   └── v1.0/                      # Current documentation snapshot
+│   ├── team/                      # Shared team resources
+│   └── home.mdx                   # Site-level landing page
 ├── docs.json                      # Mintlify site and navigation config
 ├── nx.json                        # Nx tasks and independent releases
 └── package.json                   # Workspace scripts and dependencies

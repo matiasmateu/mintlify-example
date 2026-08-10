@@ -5,7 +5,9 @@
   "references": [
     {
       "path": "./libs/media-playback-framework"
+    },
+    {
+      "path": "./libs/media-sdk"
     }
   ]
 }
-

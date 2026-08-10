@@ -6,8 +6,9 @@ icon: code-branch
 
 ## Preview a release
 
-Nx is configured with `projectsRelationship: independent`, so every library in
-`libs/` keeps its own version, changelog, and Git tag.
+Nx Release targets `media-playback-framework` with an independent version,
+changelog, and Git tag. The internal `media-sdk` project is deliberately
+excluded from releases.
 
 ```bash
 npm run release:dry-run
@@ -37,9 +38,10 @@ JSDoc comments:
 npm run docs:generate
 ```
 
-Commit changes to `docs/next/reference/controller.mdx` with the source change.
-The pre-push hook and pull-request workflow regenerate the file and fail when
-the committed output is stale.
+Commit changes to
+`libs/media-playback-framework/docs/next/reference/controller.mdx` with the
+source change. The pre-push hook and pull-request workflow regenerate the file
+and fail when the committed output is stale.
 
 ## Prepare a numbered documentation release
 
@@ -53,7 +55,8 @@ npm run docs:prepare-release -- 1.1.0
 
 The command:
 
-1. Copies `docs/next` to the immutable `docs/v1.1` snapshot.
+1. Copies `libs/media-playback-framework/docs/next` to the immutable
+   `libs/media-playback-framework/docs/v1.1` snapshot.
 2. Generates the API reference for that snapshot.
 3. Adds version `1.1` to the playback version selector.
 4. Moves the `Latest` and default markers to `1.1`.

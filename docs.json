@@ -30,15 +30,22 @@
             "groups": [
               {
                 "group": "Get started",
-                "pages": ["docs/next/introduction", "docs/next/quickstart"]
+                "pages": [
+                  "libs/media-playback-framework/docs/next/introduction",
+                  "libs/media-playback-framework/docs/next/quickstart"
+                ]
               },
               {
                 "group": "Guides",
-                "pages": ["docs/next/guides/observe-playback"]
+                "pages": [
+                  "libs/media-playback-framework/docs/next/guides/observe-playback"
+                ]
               },
               {
                 "group": "Reference",
-                "pages": ["docs/next/reference/controller"]
+                "pages": [
+                  "libs/media-playback-framework/docs/next/reference/controller"
+                ]
               },
               {
                 "group": "Contributing",
@@ -53,15 +60,22 @@
             "groups": [
               {
                 "group": "Get started",
-                "pages": ["docs/v1.0/introduction", "docs/v1.0/quickstart"]
+                "pages": [
+                  "libs/media-playback-framework/docs/v1.0/introduction",
+                  "libs/media-playback-framework/docs/v1.0/quickstart"
+                ]
               },
               {
                 "group": "Guides",
-                "pages": ["docs/v1.0/guides/observe-playback"]
+                "pages": [
+                  "libs/media-playback-framework/docs/v1.0/guides/observe-playback"
+                ]
               },
               {
                 "group": "Reference",
-                "pages": ["docs/v1.0/reference/controller"]
+                "pages": [
+                  "libs/media-playback-framework/docs/v1.0/reference/controller"
+                ]
               },
               {
                 "group": "Contributing",
@@ -75,13 +89,35 @@
             "groups": [
               {
                 "group": "Get started",
-                "pages": ["docs/v0.1/introduction", "docs/v0.1/quickstart"]
+                "pages": [
+                  "libs/media-playback-framework/docs/v0.1/introduction",
+                  "libs/media-playback-framework/docs/v0.1/quickstart"
+                ]
               },
               {
                 "group": "Reference",
-                "pages": ["docs/v0.1/reference/functions"]
+                "pages": [
+                  "libs/media-playback-framework/docs/v0.1/reference/functions"
+                ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "tab": "Media SDK",
+        "icon": "boxes-stacked",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "libs/media-sdk/docs/introduction",
+              "libs/media-sdk/docs/quickstart"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": ["libs/media-sdk/docs/reference/media-sdk"]
           }
         ]
       },

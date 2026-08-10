@@ -1,0 +1,32 @@
+---
+title: Quickstart
+description: Create a configured playback controller with Media SDK.
+icon: rocket
+---
+
+## Import the SDK
+
+The package is available to other projects in this npm workspace.
+
+```ts
+import { MediaSdk } from '@mintlify-example/media-sdk';
+```
+
+## Connect a media element
+
+```ts
+const video = document.querySelector<HTMLVideoElement>('video');
+
+if (!video) throw new Error('Video element not found');
+
+const sdk = new MediaSdk();
+const player = sdk.createPlayer(video, { volume: 0.8 });
+
+await player.play();
+```
+
+Clean up the returned controller when the owning UI is destroyed.
+
+```ts
+player.destroy();
+```

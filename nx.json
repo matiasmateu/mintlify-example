@@ -24,7 +24,7 @@
     }
   ],
   "release": {
-    "projects": ["libs/*"],
+    "projects": ["media-playback-framework"],
     "projectsRelationship": "independent",
     "version": {
       "preVersionCommand": "npx nx run-many -t build"
@@ -37,4 +37,3 @@
     }
   }
 }
-

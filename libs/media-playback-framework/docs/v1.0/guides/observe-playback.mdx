@@ -9,9 +9,8 @@ The controller emits a snapshot after the media element fires `play`, `pause`,
 
 ```ts
 const unsubscribe = player.subscribe((state) => {
-  progress.value = state.duration === 0
-    ? 0
-    : state.currentTime / state.duration;
+  progress.value =
+    state.duration === 0 ? 0 : state.currentTime / state.duration;
   playButton.textContent = state.paused ? 'Play' : 'Pause';
   volumeSlider.value = String(state.volume);
 });
@@ -34,4 +33,3 @@ stopLogging();
   Call `destroy()` only when the controller will no longer be used. It removes
   all observers and detaches every media event listener.
 </Warning>
-

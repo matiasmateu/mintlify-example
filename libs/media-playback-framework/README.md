@@ -19,3 +19,13 @@ player.destroy();
 
 Run `npx nx build media-playback-framework` from the workspace root to build
 the package.
+
+## Documentation
+
+Library-owned documentation lives beside the source in `docs/`:
+
+- `docs/next/` contains unreleased guides and the generated API reference.
+- `docs/v*/` directories are immutable released documentation snapshots.
+
+Run `npm run docs:generate` from the workspace root after changing exported
+types or JSDoc comments.

@@ -20,13 +20,17 @@ if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
 
 const [major, minor] = version.split('.');
 const docsVersion = `${major}.${minor}`;
-const nextDirectory = resolve(workspaceRoot, 'docs/next');
-const targetDirectory = resolve(workspaceRoot, `docs/v${docsVersion}`);
+const libraryDocsRoot = resolve(
+  workspaceRoot,
+  'libs/media-playback-framework/docs',
+);
+const nextDirectory = resolve(libraryDocsRoot, 'next');
+const targetDirectory = resolve(libraryDocsRoot, `v${docsVersion}`);
 const docsConfigPath = resolve(workspaceRoot, 'docs.json');
 
 if (await pathExists(targetDirectory)) {
   console.error(
-    `docs/v${docsVersion} already exists. Released documentation is immutable.`,
+    `libs/media-playback-framework/docs/v${docsVersion} already exists. Released documentation is immutable.`,
   );
   process.exit(1);
 }
@@ -40,7 +44,7 @@ const generator = spawnSync(
   [
     resolve(workspaceRoot, 'tools/docs/generate-api-docs.mjs'),
     '--output',
-    `docs/v${docsVersion}/reference/controller.mdx`,
+    `libs/media-playback-framework/docs/v${docsVersion}/reference/controller.mdx`,
     '--version',
     docsVersion,
   ],
@@ -73,17 +77,21 @@ const newVersion = {
     {
       group: 'Get started',
       pages: [
-        `docs/v${docsVersion}/introduction`,
-        `docs/v${docsVersion}/quickstart`,
+        `libs/media-playback-framework/docs/v${docsVersion}/introduction`,
+        `libs/media-playback-framework/docs/v${docsVersion}/quickstart`,
       ],
     },
     {
       group: 'Guides',
-      pages: [`docs/v${docsVersion}/guides/observe-playback`],
+      pages: [
+        `libs/media-playback-framework/docs/v${docsVersion}/guides/observe-playback`,
+      ],
     },
     {
       group: 'Reference',
-      pages: [`docs/v${docsVersion}/reference/controller`],
+      pages: [
+        `libs/media-playback-framework/docs/v${docsVersion}/reference/controller`,
+      ],
     },
     {
       group: 'Contributing',
@@ -126,7 +134,10 @@ async function finalizeSnapshot(directory) {
     if (!entry.name.endsWith('.mdx')) continue;
 
     let contents = await readFile(path, 'utf8');
-    contents = contents.replaceAll('/docs/next/', `/docs/v${docsVersion}/`);
+    contents = contents.replaceAll(
+      '/libs/media-playback-framework/docs/next/',
+      `/libs/media-playback-framework/docs/v${docsVersion}/`,
+    );
 
     if (entry.name === 'introduction.mdx') {
       contents = replaceRequired(

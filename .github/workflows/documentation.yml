@@ -7,6 +7,7 @@ on:
       - 'docs/**'
       - 'images/**'
       - 'libs/media-playback-framework/**'
+      - 'libs/media-sdk/**'
       - 'tools/docs/**'
       - 'docs.json'
       - 'nx.json'
@@ -46,7 +47,7 @@ jobs:
         run: npm run docs:generate
 
       - name: Verify generated documentation is committed
-        run: git diff --exit-code -- docs/next/reference/controller.mdx
+        run: git diff --exit-code -- libs/media-playback-framework/docs/next/reference/controller.mdx
 
       - name: Validate Mintlify build
         run: npm run docs:check
