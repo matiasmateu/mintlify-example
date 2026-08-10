@@ -1,0 +1,11 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["libs/media-playback-framework/src/index.ts"],
+  "tsconfig": "libs/media-playback-framework/tsconfig.lib.json",
+  "readme": "none",
+  "disableSources": true,
+  "excludePrivate": true,
+  "excludeProtected": true,
+  "excludeInternal": true,
+  "sort": ["source-order"]
+}

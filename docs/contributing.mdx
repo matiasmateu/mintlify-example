@@ -28,12 +28,35 @@ npx nx release --projects=media-playback-framework
   commits, and tags unless you override the release options.
 </Warning>
 
-## Add a documentation version
+## Generated API documentation
 
-1. Copy `docs/v1.0` to a new version directory.
-2. Update the pages to match the released API.
-3. Add the new entry first in `navigation.versions` in `docs.json`.
-4. Move the `Latest` tag to that entry.
-5. Run `npm run docs:check` and `npm run docs:links`.
+The `Next` API reference is generated from exported TypeScript declarations and
+JSDoc comments:
 
-Mintlify treats the first entry in `navigation.versions` as the default version.
+```bash
+npm run docs:generate
+```
+
+Commit changes to `docs/next/reference/controller.mdx` with the source change.
+The pre-push hook and pull-request workflow regenerate the file and fail when
+the committed output is stale.
+
+## Prepare a numbered documentation release
+
+Use the full package version. Documentation versions follow the major/minor API
+line, so package versions `1.1.0` and `1.1.1` both use documentation version
+`1.1`.
+
+```bash
+npm run docs:prepare-release -- 1.1.0
+```
+
+The command:
+
+1. Copies `docs/next` to the immutable `docs/v1.1` snapshot.
+2. Generates the API reference for that snapshot.
+3. Adds version `1.1` to the playback version selector.
+4. Moves the `Latest` and default markers to `1.1`.
+
+Review and commit the generated snapshot with the release changes. The command
+refuses to overwrite a version directory that already exists.

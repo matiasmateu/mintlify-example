@@ -5,7 +5,7 @@ versioned Mintlify documentation site.
 
 ## Prerequisites
 
-- Node.js 22 or newer
+- Node.js 22 LTS (the version pinned in `.nvmrc`)
 - npm 11 or newer
 
 ## Get started
@@ -20,14 +20,17 @@ The documentation preview is available at `http://localhost:3000`.
 
 ## Useful commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run build` | Build every Nx project |
-| `npm run graph` | Open the Nx project graph |
-| `npm run docs:dev` | Start the Mintlify preview |
-| `npm run docs:check` | Validate the Mintlify site |
-| `npm run docs:links` | Check internal documentation links |
-| `npm run release:dry-run` | Preview an independent Nx release |
+| Command                                 | Purpose                                               |
+| --------------------------------------- | ----------------------------------------------------- |
+| `npm run build`                         | Build every Nx project                                |
+| `npm run graph`                         | Open the Nx project graph                             |
+| `npm run docs:dev`                      | Start the Mintlify preview                            |
+| `npm run docs:generate`                 | Generate the Next API reference from TypeScript/JSDoc |
+| `npm run docs:check`                    | Validate the Mintlify site                            |
+| `npm run docs:links`                    | Check internal documentation links                    |
+| `npm run docs:prepare-release -- 1.1.0` | Create an immutable documentation snapshot            |
+| `npm run verify:push`                   | Run the pre-push validation suite                     |
+| `npm run release:dry-run`               | Preview an independent Nx release                     |
 
 ## Repository structure
 
@@ -36,6 +39,7 @@ The documentation preview is available at `http://localhost:3000`.
 ├── libs/
 │   └── media-playback-framework/  # Publishable Nx library
 ├── docs/
+│   ├── next/                      # Unreleased docs and generated API
 │   ├── v0.1/                      # Legacy documentation snapshot
 │   └── v1.0/                      # Current documentation snapshot
 ├── docs.json                      # Mintlify site and navigation config
