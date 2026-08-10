@@ -1,0 +1,24 @@
+---
+title: Ads
+description: Coordinate advertising breaks with media playback.
+icon: rectangle-ad
+---
+
+# Ads
+
+Ads provides a conceptual integration layer for pre-roll, mid-roll, and
+post-roll advertising. The player coordinates content transitions while the
+application controls campaign and consent rules.
+
+An example implementation could support:
+
+- Scheduled ad breaks defined by playback time or chapter boundaries.
+- Targeting metadata supplied by the host application.
+- Impression, start, quartile, completion, and skip events.
+- A fallback experience when an ad cannot be loaded.
+- Frequency caps shared across viewing sessions.
+
+<Warning>
+  Production advertising requires consent management, regional privacy rules,
+  accessibility support, and careful handling of tracking data.
+</Warning>
