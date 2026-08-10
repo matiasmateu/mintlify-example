@@ -1,0 +1,65 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Media Playback Framework",
+  "description": "Versioned documentation for the Media Playback Framework example library.",
+  "colors": {
+    "primary": "#2563EB",
+    "light": "#60A5FA",
+    "dark": "#1D4ED8"
+  },
+  "logo": {
+    "light": "/images/logo-light.svg",
+    "dark": "/images/logo-dark.svg"
+  },
+  "favicon": "/images/favicon.svg",
+  "navigation": {
+    "versions": [
+      {
+        "version": "1.0",
+        "tag": "Latest",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["docs/v1.0/introduction", "docs/v1.0/quickstart"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["docs/v1.0/guides/observe-playback"]
+          },
+          {
+            "group": "Reference",
+            "pages": ["docs/v1.0/reference/controller"]
+          },
+          {
+            "group": "Contributing",
+            "pages": ["docs/contributing"]
+          }
+        ]
+      },
+      {
+        "version": "0.1",
+        "tag": "Legacy",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["docs/v0.1/introduction", "docs/v0.1/quickstart"]
+          },
+          {
+            "group": "Reference",
+            "pages": ["docs/v0.1/reference/functions"]
+          },
+          {
+            "group": "Contributing",
+            "pages": ["docs/contributing"]
+          }
+        ]
+      }
+    ]
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": "system"
+  }
+}
+

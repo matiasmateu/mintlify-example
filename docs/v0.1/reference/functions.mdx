@@ -1,0 +1,35 @@
+---
+title: Playback functions
+description: Reference for the legacy version 0.1 functions.
+icon: function
+---
+
+## `play`
+
+```ts
+play(media: HTMLMediaElement): Promise<void>
+```
+
+Starts playback.
+
+## `pause`
+
+```ts
+pause(media: HTMLMediaElement): void
+```
+
+Pauses playback.
+
+## `seek`
+
+```ts
+seek(media: HTMLMediaElement, seconds: number): void
+```
+
+Sets `currentTime` on the media element.
+
+<Info>
+  These exports describe the historical 0.1 release and are not part of the
+  current 1.0 source tree.
+</Info>
+

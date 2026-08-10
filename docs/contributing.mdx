@@ -1,0 +1,39 @@
+---
+title: Versioning documentation
+description: Release the library independently and add a matching docs snapshot.
+icon: code-branch
+---
+
+## Preview a release
+
+Nx is configured with `projectsRelationship: independent`, so every library in
+`libs/` keeps its own version, changelog, and Git tag.
+
+```bash
+npm run release:dry-run
+```
+
+This repository has no release tags yet, so the example script includes Nx's
+`--first-release` flag. After creating the initial release tag, remove that flag
+from the script and let Nx resolve versions from project tags.
+
+To release only this library, run:
+
+```bash
+npx nx release --projects=media-playback-framework
+```
+
+<Warning>
+  Run the dry-run first. The non-dry-run command updates versions, changelogs,
+  commits, and tags unless you override the release options.
+</Warning>
+
+## Add a documentation version
+
+1. Copy `docs/v1.0` to a new version directory.
+2. Update the pages to match the released API.
+3. Add the new entry first in `navigation.versions` in `docs.json`.
+4. Move the `Latest` tag to that entry.
+5. Run `npm run docs:check` and `npm run docs:links`.
+
+Mintlify treats the first entry in `navigation.versions` as the default version.

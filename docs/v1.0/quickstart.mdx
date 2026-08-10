@@ -1,0 +1,48 @@
+---
+title: Quickstart
+description: Install the package and create a playback controller.
+icon: rocket
+---
+
+## Install
+
+```bash
+npm install @mintlify-example/media-playback-framework
+```
+
+## Create a controller
+
+```html
+<video id="player" src="/movie.mp4" controls></video>
+```
+
+```ts
+import { MediaPlaybackController } from '@mintlify-example/media-playback-framework';
+
+const video = document.querySelector<HTMLVideoElement>('#player');
+
+if (!video) throw new Error('Video element not found');
+
+const player = new MediaPlaybackController(video);
+const unsubscribe = player.subscribe(({ currentTime, paused }) => {
+  console.log({ currentTime, paused });
+});
+
+await player.play();
+player.seek(30);
+```
+
+## Clean up
+
+Remove subscriptions and DOM event listeners when the owning UI is destroyed.
+
+```ts
+unsubscribe();
+player.destroy();
+```
+
+<Tip>
+  `subscribe` immediately calls the listener with the current state, so your UI
+  does not need a separate initialization read.
+</Tip>
+

@@ -1,0 +1,31 @@
+---
+title: Quickstart
+description: Use the legacy standalone playback helpers.
+icon: rocket
+---
+
+## Install the legacy release
+
+```bash
+npm install @mintlify-example/media-playback-framework@0.1
+```
+
+## Control a video
+
+```ts
+import { pause, play, seek } from '@mintlify-example/media-playback-framework';
+
+const video = document.querySelector<HTMLVideoElement>('video');
+
+if (!video) throw new Error('Video element not found');
+
+await play(video);
+seek(video, 30);
+pause(video);
+```
+
+<Note>
+  This API does not provide subscriptions. Read values directly from the media
+  element or upgrade to version 1.0 for observable state.
+</Note>
+
