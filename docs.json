@@ -54,9 +54,37 @@
             ]
           },
           {
-            "version": "1.0",
+            "version": "2.0",
             "tag": "Latest",
             "default": true,
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "libs/media-playback-framework/docs/v2.0/introduction",
+                  "libs/media-playback-framework/docs/v2.0/quickstart"
+                ]
+              },
+              {
+                "group": "Guides",
+                "pages": [
+                  "libs/media-playback-framework/docs/v2.0/guides/observe-playback"
+                ]
+              },
+              {
+                "group": "Reference",
+                "pages": [
+                  "libs/media-playback-framework/docs/v2.0/reference/controller"
+                ]
+              },
+              {
+                "group": "Contributing",
+                "pages": ["docs/contributing"]
+              }
+            ]
+          },
+          {
+            "version": "1.0",
             "groups": [
               {
                 "group": "Get started",

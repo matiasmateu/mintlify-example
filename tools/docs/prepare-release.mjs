@@ -9,6 +9,7 @@ import {
 import { resolve } from 'node:path';
 import process from 'node:process';
 import { spawnSync } from 'node:child_process';
+import { format } from 'prettier';
 
 const workspaceRoot = resolve(import.meta.dirname, '../..');
 const version = process.argv[2];
@@ -105,7 +106,10 @@ const nextIndex = playbackTab.versions.findIndex(
 );
 playbackTab.versions.splice(nextIndex + 1, 0, newVersion);
 
-await writeFile(docsConfigPath, `${JSON.stringify(docsConfig, null, 2)}\n`);
+await writeFile(
+  docsConfigPath,
+  await format(JSON.stringify(docsConfig), { parser: 'json' }),
+);
 
 console.log(`Prepared immutable documentation snapshot v${docsVersion}.`);
 console.log(
