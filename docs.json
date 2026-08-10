@@ -14,44 +14,80 @@
   },
   "favicon": "/images/favicon.svg",
   "navigation": {
-    "versions": [
+    "tabs": [
       {
-        "version": "1.0",
-        "tag": "Latest",
-        "groups": [
+        "tab": "Home",
+        "icon": "house",
+        "pages": ["docs/home"]
+      },
+      {
+        "tab": "Playback Code",
+        "icon": "circle-play",
+        "versions": [
           {
-            "group": "Get started",
-            "pages": ["docs/v1.0/introduction", "docs/v1.0/quickstart"]
+            "version": "1.0",
+            "tag": "Latest",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": ["docs/v1.0/introduction", "docs/v1.0/quickstart"]
+              },
+              {
+                "group": "Guides",
+                "pages": ["docs/v1.0/guides/observe-playback"]
+              },
+              {
+                "group": "Reference",
+                "pages": ["docs/v1.0/reference/controller"]
+              },
+              {
+                "group": "Contributing",
+                "pages": ["docs/contributing"]
+              }
+            ]
           },
           {
-            "group": "Guides",
-            "pages": ["docs/v1.0/guides/observe-playback"]
-          },
-          {
-            "group": "Reference",
-            "pages": ["docs/v1.0/reference/controller"]
-          },
-          {
-            "group": "Contributing",
-            "pages": ["docs/contributing"]
+            "version": "0.1",
+            "tag": "Legacy",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": ["docs/v0.1/introduction", "docs/v0.1/quickstart"]
+              },
+              {
+                "group": "Reference",
+                "pages": ["docs/v0.1/reference/functions"]
+              }
+            ]
           }
         ]
       },
       {
-        "version": "0.1",
-        "tag": "Legacy",
+        "tab": "Team Resources",
+        "icon": "users",
         "groups": [
           {
-            "group": "Get started",
-            "pages": ["docs/v0.1/introduction", "docs/v0.1/quickstart"]
+            "group": "Ways of working",
+            "pages": [
+              "docs/team/how-we-work",
+              "docs/team/active-work",
+              "docs/team/refinement",
+              "docs/team/pr-process"
+            ]
           },
           {
-            "group": "Reference",
-            "pages": ["docs/v0.1/reference/functions"]
+            "group": "Planning and meetings",
+            "pages": [
+              "docs/team/jira-board",
+              "docs/team/meeting-notes"
+            ]
           },
           {
-            "group": "Contributing",
-            "pages": ["docs/contributing"]
+            "group": "References",
+            "pages": [
+              "docs/team/files",
+              "docs/team/web-releases"
+            ]
           }
         ]
       }
@@ -62,4 +98,3 @@
     "codeblocks": "system"
   }
 }
-
