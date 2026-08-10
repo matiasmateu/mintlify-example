@@ -1,0 +1,50 @@
+---
+title: Using this documentation
+description: How the site is organized and how to request updates, including through Slack.
+icon: book-open
+---
+
+# Using this documentation
+
+This page explains how the documentation is organized and how to request changes, including directly from Slack.
+
+## How the site is organized
+
+The site is split into three top-level tabs:
+
+- **Home** — landing page and orientation.
+- **Playback Code** — versioned technical reference for the Media Playback Framework. Use the version switcher to match `@mintlify-example/media-playback-framework` in your application.
+- **Team Resources** — ways of working, planning, meeting notes, and release history.
+
+Use the search bar at the top of the page to jump directly to a topic, or open a tab and pick a page from the sidebar.
+
+## Finding what you need
+
+- Building against the library? Start with [Playback Code introduction](/docs/v1.0/introduction) and the [quickstart](/docs/v1.0/quickstart).
+- Contributing to the library or docs? Read the [contributing guide](/docs/contributing).
+- Looking for how the team operates? Open [How we work](/docs/team/how-we-work).
+
+## Requesting changes through Slack
+
+You can update this documentation without leaving Slack. Mention the Mintlify Agent in a channel it has been added to (or in a DM) and describe the change you want.
+
+**What to include in the request:**
+
+- The page or section to change, if you know it.
+- What should change and why.
+- Any exact wording, links, or code snippets to use.
+
+**What happens next:**
+
+1. The agent drafts the change against this repository.
+2. It opens a pull request on `matiasmateu/mintlify-example` for review.
+3. It replies in the Slack thread with the PR link.
+4. Review the PR, request follow-up edits in the same thread, and merge when it's ready. Merging to `main` publishes the change to the live site.
+
+<Tip>
+  Reply to the agent in the same Slack thread to iterate on a PR. It pushes follow-up commits to the existing branch instead of opening a new PR.
+</Tip>
+
+## Requesting changes through a pull request
+
+If you'd rather edit the MDX directly, open a pull request against `main` on [matiasmateu/mintlify-example](https://github.com/matiasmateu/mintlify-example). See the [contributing guide](/docs/contributing) for commit conventions and the review process.

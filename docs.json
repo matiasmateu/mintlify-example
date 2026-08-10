@@ -18,7 +18,7 @@
       {
         "tab": "Home",
         "icon": "house",
-        "pages": ["docs/home"]
+        "pages": ["docs/home", "docs/using-this-documentation"]
       },
       {
         "tab": "Playback Code",
