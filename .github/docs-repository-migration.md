@@ -56,3 +56,15 @@ the existing Mintlify project remains connected to the source repository. A
 cutover must record the previous and new GitHub repository connection, branch,
 authentication state, preview state, and deployment URL so the platform owner
 can restore the previous configuration.
+
+## Cross-repository release automation
+
+Released documentation is exported from this repository and imported into the
+documentation repository by the manually dispatched `Publish released
+documentation` workflow. The workflow defaults to a non-publishing dry run.
+
+Publishing uses a dedicated GitHub App installed only on
+`matiasmateu/documentation`. Its short-lived token is explicitly scoped to
+Contents and Pull requests and may open a pull request, but it may not bypass
+review, required CI, or branch protection. Setup and revocation instructions are
+recorded in `.github/documentation-automation-setup.md`.
