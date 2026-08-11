@@ -22,10 +22,14 @@ the package.
 
 ## Documentation
 
-Library-owned documentation lives beside the source in `docs/`:
+Private working documentation lives beside the source in `docs/next/`. It
+contains unreleased guides and the generated API reference and is never
+deployed directly.
 
-- `docs/next/` contains unreleased guides and the generated API reference.
-- `docs/v*/` directories are immutable released documentation snapshots.
+Approved released snapshots live in the private
+[`matiasmateu/documentation`](https://github.com/matiasmateu/documentation)
+repository. Use `npm run docs:export-release -- --version <semver>` to create a
+checksummed release bundle for its verified importer.
 
 Run `npm run docs:generate` from the workspace root after changing exported
 types or JSDoc comments.

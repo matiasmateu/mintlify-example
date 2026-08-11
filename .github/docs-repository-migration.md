@@ -51,11 +51,27 @@ validation passed.
 
 ## Rollback rule
 
-Until the new repository and authenticated deployment pass all launch gates,
-the existing Mintlify project remains connected to the source repository. A
-cutover must record the previous and new GitHub repository connection, branch,
-authentication state, preview state, and deployment URL so the platform owner
-can restore the previous configuration.
+The authenticated POC passed its production-site and preview access tests and
+the Mintlify project now reads only `matiasmateu/documentation@main`. The old
+site copy was subsequently removed from this repository. Its Git history and
+the baseline commit identifiers above remain available for investigation, but
+rollback must not reconnect or publish that historical copy without retaining
+Private site visibility and authenticated previews.
+
+## Source cleanup
+
+After the POC cutover was validated, this repository removed the duplicated
+Mintlify site configuration, site-level pages and assets, released framework
+snapshots, Media SDK site pages, legacy snapshot preparation script, and
+Mintlify CLI dependency.
+
+The source repository intentionally retains:
+
+- TypeScript source and JSDoc.
+- Private framework `docs/next` working content.
+- TypeDoc and generated API reference tooling.
+- The checksummed release exporter.
+- The short-lived GitHub App workflow that opens documentation pull requests.
 
 ## Cross-repository release automation
 

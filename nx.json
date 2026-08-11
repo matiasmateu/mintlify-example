@@ -3,9 +3,8 @@
   "analytics": false,
   "defaultBase": "main",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals"],
-    "production": ["default"],
-    "sharedGlobals": ["{workspaceRoot}/docs.json"]
+    "default": ["{projectRoot}/**/*"],
+    "production": ["default"]
   },
   "plugins": [
     {
