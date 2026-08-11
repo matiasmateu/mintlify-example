@@ -68,10 +68,13 @@ Mintlify CLI dependency.
 The source repository intentionally retains:
 
 - TypeScript source and JSDoc.
-- Private framework `docs/next` working content.
-- TypeDoc and generated API reference tooling.
-- The checksummed release exporter.
+- TypeDoc tooling that generates API MDX only in ignored `.tmp` output.
+- A checksummed exporter for generated API documentation only.
 - The short-lived GitHub App workflow that opens documentation pull requests.
+
+All authored documentation, approved snapshots, and committed MDX now live
+only in `matiasmateu/documentation`. Its importer creates a release from the
+latest approved snapshot and overlays the generated API artifact.
 
 ## Cross-repository release automation
 

@@ -20,18 +20,18 @@ npm run build
 
 ## Documentation workflow
 
-TypeScript and JSDoc are the API source of truth. Private unreleased framework
-guidance remains under `libs/media-playback-framework/docs/next`; Mintlify does
-not have access to this repository.
+TypeScript and JSDoc are the API source of truth. All authored documentation and
+all committed MDX live in the private documentation repository. Mintlify does
+not have access to this source repository.
 
 ```bash
-# Regenerate the private Next API reference
+# Generate an API reference in the ignored .tmp directory
 npm run docs:generate
 
-# Verify that the committed generated reference is current
+# Verify API documentation can be generated from the current source
 npm run docs:generated:check
 
-# Export a checksummed bundle for a real package release
+# Export a checksummed generated-API bundle for a real package release
 npm run docs:export-release -- --version 3.0.0
 ```
 
@@ -42,16 +42,16 @@ assets, validation, and deployment are owned only by that repository.
 
 ## Useful commands
 
-| Command                                          | Purpose                                       |
-| ------------------------------------------------ | --------------------------------------------- |
-| `npm run build`                                  | Build every Nx project                        |
-| `npm run typecheck`                              | Type-check the workspace                      |
-| `npm run graph`                                  | Open the Nx project graph                     |
-| `npm run docs:generate`                          | Generate the private Next API reference       |
-| `npm run docs:generated:check`                   | Reject stale generated API documentation      |
-| `npm run docs:export-release -- --version 3.0.0` | Create a verified release bundle              |
-| `npm run verify:push`                            | Run source and generated-documentation checks |
-| `npm run release:dry-run`                        | Preview an independent Nx release             |
+| Command                                          | Purpose                                 |
+| ------------------------------------------------ | --------------------------------------- |
+| `npm run build`                                  | Build every Nx project                  |
+| `npm run typecheck`                              | Type-check the workspace                |
+| `npm run graph`                                  | Open the Nx project graph               |
+| `npm run docs:generate`                          | Generate an ignored local API reference |
+| `npm run docs:generated:check`                   | Verify API documentation generation     |
+| `npm run docs:export-release -- --version 3.0.0` | Create a verified generated-API bundle  |
+| `npm run verify:push`                            | Run source and API-generation checks    |
+| `npm run release:dry-run`                        | Preview an independent Nx release       |
 
 ## Repository structure
 
@@ -59,7 +59,6 @@ assets, validation, and deployment are owned only by that repository.
 .
 ├── libs/
 │   ├── media-playback-framework/
-│   │   ├── docs/next/            # Private unreleased docs and API reference
 │   │   └── src/                  # Publishable library source and JSDoc
 │   └── media-sdk/src/            # Internal SDK source
 ├── tools/docs/                   # TypeDoc renderer and release exporter

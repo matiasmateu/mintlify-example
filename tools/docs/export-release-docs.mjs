@@ -1,14 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import {
-  cp,
-  lstat,
-  mkdir,
-  readFile,
-  readdir,
-  stat,
-  writeFile,
-} from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { format } from 'prettier';
@@ -24,39 +16,30 @@ if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
 
 const [major, minor] = version.split('.');
 const docsVersion = `${major}.${minor}`;
-const outputRoot = resolve(workspaceRoot, options.output ?? '.tmp/docs-export');
+const outputRoot = resolve(
+  workspaceRoot,
+  options.output ?? '.tmp/docs-export/release',
+);
+const relativeReferencePath = `libs/media-playback-framework/docs/v${docsVersion}/reference/controller.mdx`;
+const referencePath = resolve(outputRoot, relativeReferencePath);
 
 assertInside(outputRoot, allowedOutputRoot, 'output directory');
+assertInside(referencePath, outputRoot, 'generated API reference');
 
-const nextDirectory = resolve(
-  workspaceRoot,
-  'libs/media-playback-framework/docs/next',
-);
-const relativeReleaseDirectory = `libs/media-playback-framework/docs/v${docsVersion}`;
-const targetDirectory = resolve(outputRoot, relativeReleaseDirectory);
-
-if (await pathExists(targetDirectory)) {
+if (await pathExists(outputRoot)) {
   throw new Error(
-    `${relative(workspaceRoot, targetDirectory)} already exists. Release exports never overwrite existing output.`,
+    `${relative(workspaceRoot, outputRoot)} already exists. Release exports never overwrite existing output.`,
   );
 }
 
-await validateSourceTree(nextDirectory);
-await mkdir(dirname(targetDirectory), { recursive: true });
-await cp(nextDirectory, targetDirectory, {
-  recursive: true,
-  errorOnExist: true,
-  force: false,
-});
-await finalizeSnapshot(targetDirectory);
+await mkdir(dirname(referencePath), { recursive: true });
 
-const generatedReference = resolve(targetDirectory, 'reference/controller.mdx');
 const generator = spawnSync(
   process.execPath,
   [
     resolve(workspaceRoot, 'tools/docs/generate-api-docs.mjs'),
     '--output',
-    generatedReference,
+    referencePath,
     '--version',
     docsVersion,
   ],
@@ -77,22 +60,22 @@ const sourceCommit = runGit(['rev-parse', 'HEAD']);
 const sourceRepository =
   process.env.GITHUB_REPOSITORY ??
   parseGitHubRepository(runGit(['remote', 'get-url', 'origin']));
-const exportedFiles = await listRegularFiles(targetDirectory);
 const manifest = {
-  schemaVersion: 1,
+  schemaVersion: 2,
+  artifactKind: 'generated-api-reference',
   sourceRepository,
   sourceCommit,
   packageName: packageJson.name,
   packageVersion: version,
   docsVersion,
-  files: await Promise.all(
-    exportedFiles.map(async (path) => ({
-      path: relative(outputRoot, path).split(sep).join('/'),
+  files: [
+    {
+      path: relativeReferencePath,
       sha256: createHash('sha256')
-        .update(await readFile(path))
+        .update(await readFile(referencePath))
         .digest('hex'),
-    })),
-  ),
+    },
+  ],
 };
 
 await writeFile(
@@ -101,7 +84,7 @@ await writeFile(
 );
 
 console.log(
-  `Exported ${packageJson.name} ${version} documentation to ${relative(workspaceRoot, targetDirectory)}.`,
+  `Exported generated API documentation for ${packageJson.name} ${version}.`,
 );
 
 function parseArguments(args) {
@@ -141,50 +124,6 @@ function assertInside(path, parent, label) {
   }
 }
 
-async function validateSourceTree(directory) {
-  const directoryStat = await lstat(directory);
-  if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) {
-    throw new Error(
-      `Documentation export source must be a real directory: ${directory}`,
-    );
-  }
-
-  const entries = await readdir(directory, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const path = resolve(directory, entry.name);
-    if (entry.isSymbolicLink()) {
-      throw new Error(`Documentation export does not allow symlinks: ${path}`);
-    }
-    if (entry.isDirectory()) {
-      await validateSourceTree(path);
-      continue;
-    }
-    if (!entry.isFile() || !entry.name.endsWith('.mdx')) {
-      throw new Error(`Documentation export allows only MDX files: ${path}`);
-    }
-  }
-}
-
-async function listRegularFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const files = [];
-
-  for (const entry of entries) {
-    const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...(await listRegularFiles(path)));
-      continue;
-    }
-    if (!entry.isFile()) {
-      throw new Error(`Export contains a non-regular file: ${path}`);
-    }
-    files.push(path);
-  }
-
-  return files.sort();
-}
-
 async function pathExists(path) {
   try {
     await stat(path);
@@ -193,77 +132,6 @@ async function pathExists(path) {
     if (error.code === 'ENOENT') return false;
     throw error;
   }
-}
-
-async function finalizeSnapshot(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const path = resolve(directory, entry.name);
-    if (entry.isDirectory()) {
-      await finalizeSnapshot(path);
-      continue;
-    }
-    if (!entry.name.endsWith('.mdx')) continue;
-
-    let contents = await readFile(path, 'utf8');
-    contents = contents.replaceAll(
-      '/libs/media-playback-framework/docs/next/',
-      `/libs/media-playback-framework/docs/v${docsVersion}/`,
-    );
-
-    if (entry.name === 'introduction.mdx') {
-      contents = replaceRequired(
-        contents,
-        'description: Preview the next Media Playback Framework API.',
-        `description: Documentation for Media Playback Framework ${docsVersion}.`,
-      );
-      contents = replaceRequired(
-        contents,
-        '# Media Playback Framework — Next',
-        `# Media Playback Framework ${docsVersion}`,
-      );
-      contents = replaceRequired(
-        contents,
-        'This section documents changes being prepared for the next release of\n`@mintlify-example/media-playback-framework`.',
-        `This section documents ${docsVersion} of \`@mintlify-example/media-playback-framework\`.`,
-      );
-      contents = replaceRequired(
-        contents,
-        'Try the API currently under development.',
-        `Install and use the ${docsVersion} API.`,
-      );
-      contents = replaceRequired(
-        contents,
-        '<Warning>\n  Next documentation may change before release. Select the latest numbered\n  version when building production applications.\n</Warning>',
-        `<Info>\n  You are reading the immutable ${docsVersion} documentation snapshot.\n</Info>`,
-      );
-    }
-
-    if (entry.name === 'quickstart.mdx') {
-      contents = replaceRequired(
-        contents,
-        'description: Use the Media Playback Framework API currently under development.',
-        `description: Install and use Media Playback Framework ${docsVersion}.`,
-      );
-      contents = replaceRequired(
-        contents,
-        '## Install from the workspace\n\nUntil the next version is published, build and consume the package from this Nx\nworkspace.\n\n```bash\nnpx nx build media-playback-framework\n```',
-        `## Install\n\n\`\`\`bash\nnpm install @mintlify-example/media-playback-framework@${version}\n\`\`\``,
-      );
-    }
-
-    await writeFile(path, contents);
-  }
-}
-
-function replaceRequired(contents, search, replacement) {
-  if (!contents.includes(search)) {
-    throw new Error(
-      `Could not finalize documentation; missing text: ${search}`,
-    );
-  }
-  return contents.replace(search, replacement);
 }
 
 function runGit(args) {

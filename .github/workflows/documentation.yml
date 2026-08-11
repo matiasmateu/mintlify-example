@@ -42,11 +42,8 @@ jobs:
       - name: Build and type-check
         run: npm run typecheck
 
-      - name: Generate API documentation
-        run: npm run docs:generate
-
-      - name: Verify generated documentation is committed
-        run: git diff --exit-code -- libs/media-playback-framework/docs/next/reference/controller.mdx
+      - name: Verify API documentation generation
+        run: npm run docs:generated:check
 
       - name: Validate release exporter syntax
         run: node --check tools/docs/export-release-docs.mjs

@@ -16,8 +16,7 @@ const packageJson = JSON.parse(await readFile(packagePath, 'utf8'));
 const displayVersion = options.version ?? 'Next';
 const outputPath = resolve(
   workspaceRoot,
-  options.output ??
-    'libs/media-playback-framework/docs/next/reference/controller.mdx',
+  options.output ?? '.tmp/generated-api/reference/controller.mdx',
 );
 
 await mkdir(dirname(temporaryJsonPath), { recursive: true });
