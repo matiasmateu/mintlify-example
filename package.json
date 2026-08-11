@@ -14,6 +14,7 @@
     "docs:dev": "mint dev",
     "docs:generate": "node tools/docs/generate-api-docs.mjs",
     "docs:generated:check": "npm run docs:generate && git diff --exit-code -- libs/media-playback-framework/docs/next/reference/controller.mdx",
+    "docs:export-release": "node tools/docs/export-release-docs.mjs",
     "docs:prepare-release": "node tools/docs/prepare-release.mjs",
     "docs:check": "mint validate",
     "docs:links": "mint broken-links --check-anchors",
