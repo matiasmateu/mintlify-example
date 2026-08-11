@@ -1,6 +1,6 @@
 ---
 title: How our documentation works
-description: A detailed presentation of our documentation architecture, ownership model, automation, and engineering workflows.
+description: A detailed presentation of our documentation architecture, ownership model, automation, security boundaries, and engineering workflows.
 icon: book-open
 ---
 
@@ -9,7 +9,8 @@ icon: book-open
 This page explains the documentation approach we are evaluating for the media
 platform. It is intended to give engineers a shared mental model of the system:
 where documentation lives, which parts are generated, how versions are
-published, what CI enforces, and where human review remains essential.
+published, what CI enforces, which security boundaries apply, and where human
+review remains essential.
 
 <Info>
   **The short version:** documentation is treated as part of the product. It
@@ -19,7 +20,7 @@ published, what CI enforces, and where human review remains essential.
 
 ## What we are trying to achieve
 
-The approach is designed around six engineering outcomes:
+The approach is designed around seven engineering outcomes:
 
 1. **Keep code and documentation close together.** Library-specific docs live
    inside the library that owns them.
@@ -34,6 +35,8 @@ The approach is designed around six engineering outcomes:
    builds, generated output, Mintlify structure, and links.
 6. **Keep engineers in control.** Automation produces and validates content;
    people still review intent, examples, migrations, and release impact.
+7. **Protect company and customer data.** Only classified, approved content may
+   cross the repository boundary into a hosted documentation service.
 
 ## System at a glance
 
@@ -394,29 +397,302 @@ authored the first draft.
 | SDK maintainer               | Keep the single current SDK documentation set aligned with main.                          |
 | Feature owner                | Confirm that feature descriptions match intended or actual product behavior.              |
 | Documentation/platform owner | Maintain Mintlify configuration, generation tooling, CI, access, and deployment settings. |
+| Security and privacy owners  | Approve the data scope, vendor controls, identity model, and incident process.            |
 
 Documentation ownership follows code ownership wherever possible. A docs page
 without an accountable owner will eventually become unreliable.
 
-## Privacy and security boundaries
+## Security
 
-The repository takes several practical precautions:
+For a large corporation, security cannot be treated as a final configuration
+step. The decision to use a hosted documentation platform creates a new data
+boundary: approved repository content is copied to, processed by, and served
+from a vendor-operated system. Our goal is to make that transfer deliberate,
+minimal, authenticated, auditable, and reversible.
 
-- The documentation workflow receives read-only GitHub permissions.
-- Mintlify CLI telemetry is disabled in CI.
-- Generated API docs include only exported declarations and their JSDoc, not
-  private class members or arbitrary source files.
-- Media SDK is marked private and excluded from package publishing.
+<Warning>
+  **This repository is a working example, not evidence of production security
+  approval.** Do not connect a proprietary code repository or publish internal
+  material until Security, Privacy, Legal, and the accountable platform owner
+  have approved the data flow and completed the go-live checklist below.
+</Warning>
 
-However, repository configuration is not the entire privacy model. Mintlify
-must process documentation that it hosts, and dashboard-level settings such as
-authentication, AI Assistant availability, repository access, retention, and
-deployment permissions are managed outside `docs.json`.
+### The security position in one sentence
 
-Before adding content, assume that documentation may be broadly visible unless
-the deployment owner has confirmed access controls. Never include credentials,
-tokens, customer data, unreleased commercial terms, private incident details,
-or code that has not been approved for documentation.
+Only documentation classified and approved for the intended audience should
+leave the source repository; every other control exists to enforce, verify, or
+recover from that decision.
+
+This gives us four operating principles:
+
+1. **Minimize data before transfer.** Mintlify should receive approved
+   documentation, not broad access to a codebase simply because documentation
+   lives beside code.
+2. **Default to private.** Internal pages and pull-request previews require
+   authentication unless an owner has explicitly approved public access.
+3. **Separate promises from controls.** Contractual statements, dashboard
+   settings, repository permissions, and CI checks solve different problems;
+   none substitutes for the others.
+4. **Assume mistakes will happen.** Access logs, secret rotation, deletion,
+   incident escalation, and ownership must be defined before launch.
+
+### Start with data classification
+
+Documentation inherits the sensitivity of its source. Turning source code into
+MDX, a diagram, or a generated API table does not lower its classification.
+
+| Classification   | Examples in this documentation program                                                   | Default Mintlify decision                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Public**       | Released public APIs, approved tutorials, public feature descriptions                    | Allowed after normal content review                                        |
+| **Internal**     | Engineering practices, meeting templates, internal SDK usage                             | Allowed only on an authenticated deployment after owner approval           |
+| **Confidential** | Proprietary architecture, unreleased APIs, roadmap details, source excerpts              | Denied by default; requires a documented Security and data-owner exception |
+| **Restricted**   | Credentials, tokens, signing material, customer data, production logs, incident evidence | Never publish; keep in the system of record designed for that data         |
+
+The strictest item on a page determines the classification of the whole page.
+Links and embedded assets count too. For example, an otherwise internal guide
+becomes Restricted if a screenshot contains a token or customer identifier.
+
+For this site, **Team Resources** and the internal **Media SDK** must be treated
+as Internal until their owners classify them otherwise. They must not be made
+public merely because the public framework documentation shares the same
+navigation.
+
+### Threat model
+
+The review should cover at least these failure modes:
+
+| Risk                           | How it could happen here                                                      | Primary control                                                        |
+| ------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Accidental public exposure     | Production or preview deployment is public; a hidden page URL is shared       | Full authentication, authenticated previews, and external verification |
+| Excessive repository access    | A vendor GitHub App can read more than the approved documentation set         | Dedicated deployment repository and selected-repository App access     |
+| Generated-content leakage      | Exported TypeScript or JSDoc includes private design or operational details   | Allowlisted generation, content review, and classification scanning    |
+| AI or integration expansion    | Assistant, agent, Slack, API, search, or export features process more data    | Feature-by-feature approval and least-privilege configuration          |
+| Secret disclosure              | A token appears in MDX, an image, Git history, build logs, or a preview       | Secret scanning, no production secrets in PR jobs, and rotation drills |
+| Stale or excessive user access | Former employees or broad roles retain dashboard or reader access             | Corporate SSO, role limits, group mapping, and periodic access reviews |
+| Build-chain compromise         | A dependency or untrusted pull request runs code during a documentation build | Isolated CI, read-only tokens, pinned dependencies/actions, no secrets |
+| Residual vendor data           | Content remains in logs, backups, analytics, AI history, or subprocessors     | Contracted retention, deletion verification, and subprocessor review   |
+
+### Recommended deployment boundary
+
+The source-of-truth documentation can remain beside each library without giving
+the hosting provider access to the whole monorepo. The preferred enterprise
+design adds a controlled export boundary:
+
+```mermaid
+flowchart LR
+  Repo[Private source monorepo] --> Review[PR review and classification]
+  Review --> CI[Company-controlled CI]
+  CI --> Generate[Generate approved API docs]
+  Generate --> Scan[Allowlist, secret scan, and policy checks]
+  Scan --> Publish[Sanitized docs-only repository or artifact]
+  Publish --> Mintlify[Private Mintlify deployment]
+  Mintlify --> Auth[Corporate identity and authorized readers]
+  MintApp[Mintlify GitHub App] --> Publish
+```
+
+In that target state, Mintlify's GitHub App is installed only on the sanitized
+documentation repository. The monorepo keeps ownership and code proximity;
+company-controlled CI decides exactly which files cross the boundary. If we
+connect Mintlify directly to this monorepo for the proof of concept, we should
+treat that as a temporary exception with only the required repository selected.
+
+<Note>
+  The `contents: read` permission in `.github/workflows/documentation.yml`
+  limits the workflow's GitHub token. It does **not** limit the separately
+  installed Mintlify GitHub App. Mintlify documents the App's own repository
+  permissions and recommends selecting only the required repositories in its
+  [GitHub integration guide](https://www.mintlify.com/docs/deploy/github).
+</Note>
+
+### Controls already present in this example
+
+The repository provides useful defense in depth:
+
+- The pull-request workflow declares `contents: read` and receives no
+  deployment or production secret.
+- Mintlify CLI telemetry is disabled in CI with
+  `MINTLIFY_TELEMETRY_DISABLED=1`.
+- TypeDoc starts from the framework's public entry point, disables source links,
+  and excludes private, protected, and `@internal` declarations.
+- The generated file is committed and reviewed, rather than being published as
+  an invisible build side effect.
+- The Media SDK is marked `private` and is excluded from Nx Release.
+- The pull-request workflow runs type checking, generated-output checks,
+  Mintlify validation, and link checks.
+
+These controls reduce risk, but their limits are important:
+
+- `private: true` prevents accidental package publication; it does not protect
+  the SDK documentation from a public site.
+- TypeDoc filtering is not a data-loss-prevention control. Anything exported or
+  written in public JSDoc can appear in the generated page.
+- Disabling CLI telemetry affects CLI usage telemetry, not the processing
+  required to build, host, search, or serve documentation. Mintlify describes
+  the telemetry fields and opt-out mechanism in its
+  [CLI documentation](https://www.mintlify.com/docs/cli/commands). This example
+  disables it in CI only; engineers must set the same preference for local CLI
+  use if corporate policy requires it.
+- TypeDoc writes an ignored `.tmp/typedoc.json` file during generation. It can
+  contain exported signatures and JSDoc and remains on the developer or runner
+  filesystem until cleanup; workstation and CI-artifact policies must cover it.
+- A page omitted from `docs.json` is not private. Mintlify explicitly states
+  that [hidden pages remain reachable by URL](https://www.mintlify.com/docs/organize/hidden-pages).
+- The workflow file does not prove that its checks block merges or direct pushes;
+  that depends on GitHub branch and ruleset configuration outside the repository.
+  Its path filters must also be extended when new documentation-owning libraries
+  are added.
+- Authentication, preview protection, AI settings, user roles, repository App
+  scope, retention, and deletion are dashboard, identity-provider, vendor, or
+  contract controls. They cannot be proven from this repository alone.
+
+### Required enterprise controls
+
+Before production use, the accountable owners must record the decision and
+evidence for every row below.
+
+| Control area                | Required decision and evidence                                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Vendor assurance            | Security review of the trust portal, current audit reports, penetration-test summary, vulnerability process, and exceptions |
+| Contract and privacy        | Executed order form, DPA/security addendum, purpose limits, breach notice, deletion duties, liability, and audit rights     |
+| Data inventory              | Approved classifications, exact directories and assets transferred, data owners, purposes, and prohibited content           |
+| Repository integration      | GitHub App installed on selected repositories only; permissions and owning administrators reviewed periodically             |
+| Reader authentication       | Full authentication for internal content, corporate identity integration, short sessions, and group-based authorization     |
+| Dashboard administration    | Enterprise SSO, least-privilege roles, minimal admins, MFA/IdP enforcement, joiner-mover-leaver process, and access reviews |
+| Pull-request previews       | Organization authentication enabled; no public preview URLs containing Internal material                                    |
+| AI and integrations         | Assistant, agent, Slack, API, analytics, exports, and external data sources approved separately or disabled                 |
+| Data location and suppliers | Hosting and backup regions, international transfers, current subprocessors, change notification, and residency requirements |
+| Retention and deletion      | Retention periods for content, builds, previews, logs, queries, chat history, analytics, and backups; tested deletion path  |
+| Monitoring and response     | Deployment/audit logs sent to the appropriate owner, alerting contacts, incident SLA, revocation path, and annual exercise  |
+| Secure delivery             | Protected main branch, required reviews, secret/dependency scanning, immutable action references, and controlled deployment |
+
+Mintlify documents authentication through password, dashboard identity, OAuth,
+and JWT, with group restrictions for protected content. For corporate use, the
+preferred path is integration with the company identity provider and
+group-based authorization, not a shared password. See the current
+[authentication behavior](https://www.mintlify.com/docs/deploy/authentication-setup),
+[dashboard roles](https://www.mintlify.com/docs/dashboard/roles), and
+[SSO guidance](https://www.mintlify.com/docs/dashboard/sso).
+
+Preview security needs an explicit check. Mintlify states that pull-request
+preview URLs are publicly viewable by default and documents organization or
+password protection for previews. We should enable organization authentication
+before the first Internal page is pushed. See
+[preview deployment access](https://www.mintlify.com/docs/deploy/preview-deployments).
+
+Public documentation is intentionally easy for both people and software to
+copy. Mintlify can expose machine-readable surfaces such as Markdown exports,
+LLM index files, and MCP. Authentication changes how those surfaces behave, but
+they still need to be included in the review. See Mintlify's
+[authentication feature matrix](https://www.mintlify.com/docs/deploy/authentication-setup)
+and [MCP behavior](https://www.mintlify.com/docs/ai/model-context-protocol).
+
+### AI and model-training policy
+
+There are two different questions:
+
+1. **Will our data be used to train a model?** Mintlify's current
+   [Terms of Service](https://www.mintlify.com/legal/terms) state that Customer
+   Data is not used to train, fine-tune, improve, or develop AI models. The
+   terms also describe transient processing by third-party AI providers and an
+   exception for Aggregated De-Identified Data.
+2. **Will our data be processed at all?** Yes. A hosted service must process
+   documentation to build and serve it, and enabled search, Assistant, agent,
+   analytics, or integration features may introduce additional processing.
+
+Therefore, “no model training” is a useful contractual control, but it does not
+mean “no vendor access,” “no subprocessors,” “no logs,” or “no retention.” If
+the corporate requirement is that no external service may process the content,
+Mintlify SaaS is outside that requirement; we must use an internally operated
+platform or publish only data already approved as Public.
+
+Until AI use is approved, disable the Assistant in the dashboard as described
+in Mintlify's [Assistant configuration](https://www.mintlify.com/docs/assistant/configure)
+and do not enable the agent, Slack app, AI APIs, or additional knowledge sources.
+Do not assume that one toggle governs every AI-enabled product surface.
+
+The Slack workflow described earlier on this page is therefore a proposed
+collaboration model, not an approved integration. Mintlify's current Privacy
+Policy describes separate handling and retention for Slack messages, files,
+tokens, conversation history, and transient logs. Uninstalling an integration
+is not necessarily the same as deleting its retained history, so the Slack app
+requires its own approval and tested deletion procedure.
+
+The executed enterprise agreement is the authority—not this page or a vendor
+web page. Legal and Privacy must compare the agreement with the latest
+[Privacy Policy](https://www.mintlify.com/legal/privacy),
+[third-party provider list](https://www.mintlify.com/legal/third-party-provider-terms),
+and security evidence available through the
+[Mintlify security portal](https://security.mintlify.com/). Re-review when the
+service, data scope, contract, or subprocessor list materially changes.
+
+Proprietary material must not be used in a free or trial workspace. The current
+terms attach materially different Customer Data obligations to Free Offerings;
+a corporation of this scale should evaluate the service only under an approved
+Enterprise order form and DPA.
+
+### Secure pull-request and release behavior
+
+Documentation generation executes repository code and installed packages, so
+it belongs inside the software supply-chain threat model.
+
+- Keep validation and deployment separate. Pull-request jobs validate with a
+  read-only token and no production credentials; deployment runs only from a
+  protected branch after approval.
+- Do not expose Mintlify admin keys, signing keys, package publishing tokens, or
+  cloud credentials to untrusted pull-request code or forks.
+- Pin third-party GitHub Actions to reviewed commit SHAs, keep the npm lockfile
+  reviewed, disable persisted checkout credentials when they are not needed,
+  and apply the corporation's dependency and artifact-provenance controls.
+- Run secret and sensitive-data scanning against MDX, generated output, images,
+  fixtures, and Git history—not only TypeScript source.
+- Require a data owner or CODEOWNER for Internal content and a security/privacy
+  reviewer when a change expands data classes, integrations, audiences, or
+  repository access.
+- Verify both the production URL and the pull-request preview from a logged-out
+  session. Navigation visibility is not evidence of authorization.
+
+### Incident response
+
+If restricted data, confidential code, or an internal page is exposed:
+
+1. Restrict or remove the affected deployment and previews; revoke affected App
+   installations, API keys, or sessions when needed.
+2. Rotate exposed credentials immediately. Removing a token from the latest
+   commit does not invalidate it or erase it from history.
+3. Preserve relevant GitHub, identity-provider, Mintlify, proxy, and security
+   logs under the corporate incident process.
+4. Notify the data owner, Security, Privacy, Legal, and the vendor through the
+   approved escalation channel; assess regulatory or customer obligations.
+5. Request and verify deletion across active deployments, previews, logs,
+   histories, caches, backups, and applicable subprocessors according to the
+   contract.
+6. Record the root cause, affected audience and duration, recovery evidence,
+   and preventive actions before restoring publication.
+
+### Enterprise go-live checklist
+
+- [ ] Security, Privacy, Legal, and the service owner have signed the decision
+      record.
+- [ ] Every published directory has a data owner and approved classification.
+- [ ] Restricted content is prohibited and automated secret scanning is active.
+- [ ] The vendor receives only a sanitized docs repository or an approved,
+      explicitly scoped exception exists for the monorepo.
+- [ ] GitHub App permissions, dashboard roles, admin membership, and API keys
+      have been reviewed using least privilege.
+- [ ] Production and pull-request previews have been verified as private from a
+      logged-out browser.
+- [ ] Corporate SSO, group authorization, offboarding, and periodic access
+      reviews are operational.
+- [ ] AI, Slack, agents, analytics, exports, and other integrations are disabled
+      unless each has its own recorded approval.
+- [ ] Contract, DPA, subprocessors, data location, retention, deletion, backup,
+      and incident-notification terms meet corporate requirements.
+- [ ] Monitoring, emergency contacts, revocation, credential rotation, and
+      deletion have been exercised.
+
+The platform owner should re-attest these controls at least annually and after
+any material change to the repository connection, audience, data classes,
+authentication model, AI features, or vendor terms.
 
 ## Commands engineers should know
 
@@ -446,7 +722,11 @@ Before approving a code or documentation change, confirm:
 - [ ] The correct version or Next channel is being changed.
 - [ ] Breaking changes include migration guidance.
 - [ ] Mintlify validation, links, and Nx type checking pass.
-- [ ] No secrets, customer information, or unapproved private code are present.
+- [ ] The page and its assets have an approved data classification and audience.
+- [ ] No secrets, customer information, or unapproved private code are present;
+      the generated output and images were included in the scan.
+- [ ] The preview is protected for Internal content and has been checked from a
+      logged-out session.
 - [ ] A domain owner has reviewed claims about features or team processes.
 
 ## Tradeoffs and current limitations
@@ -468,10 +748,11 @@ Known gaps we should decide on before calling this production-ready:
 1. Define the policy for correcting published snapshots.
 2. Decide whether the internal SDK also needs generated API reference material.
 3. Add explicit migration-page conventions for major framework releases.
-4. Confirm Mintlify authentication, AI, retention, and repository-access settings
-   with the deployment owner.
-5. Define code owners or required reviewers for each documentation area.
-6. Add a release pipeline only after publish permissions and rollback ownership
+4. Complete and approve the Security section's enterprise go-live checklist.
+5. Implement the sanitized docs-only publication boundary or record an approved
+   exception for direct monorepo access.
+6. Define code owners or required reviewers for each documentation area.
+7. Add a release pipeline only after publish permissions and rollback ownership
    are agreed.
 
 ## The operating principle
