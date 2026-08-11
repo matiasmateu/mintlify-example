@@ -22,10 +22,12 @@ the package.
 
 ## Documentation
 
-Library-owned documentation lives beside the source in `docs/`:
-
-- `docs/next/` contains unreleased guides and the generated API reference.
-- `docs/v*/` directories are immutable released documentation snapshots.
+All authored documentation and committed MDX live in the private
+[`matiasmateu/documentation`](https://github.com/matiasmateu/documentation)
+repository. Use `npm run docs:export-release -- --version <semver>` to create a
+checksummed generated-API bundle. The documentation repository's verified
+importer overlays that API reference on its latest approved content snapshot.
 
 Run `npm run docs:generate` from the workspace root after changing exported
-types or JSDoc comments.
+types or JSDoc comments. The local result is written under ignored `.tmp/` and
+is not committed to this repository.

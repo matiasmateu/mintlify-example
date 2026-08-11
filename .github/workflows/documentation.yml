@@ -1,4 +1,4 @@
-name: Documentation
+name: Documentation source
 
 on:
   pull_request:
@@ -7,12 +7,9 @@ on:
       - '.github/workflows/publish-documentation.yml'
       - '.github/documentation-automation-setup.md'
       - '.github/docs-repository-migration.md'
-      - 'docs/**'
-      - 'images/**'
       - 'libs/media-playback-framework/**'
       - 'libs/media-sdk/**'
       - 'tools/docs/**'
-      - 'docs.json'
       - 'nx.json'
       - 'package.json'
       - 'package-lock.json'
@@ -24,12 +21,9 @@ permissions:
 
 jobs:
   validate:
-    name: Generate and validate docs
+    name: Validate documentation source
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      MINTLIFY_TELEMETRY_DISABLED: '1'
-
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -48,14 +42,8 @@ jobs:
       - name: Build and type-check
         run: npm run typecheck
 
-      - name: Generate API documentation
-        run: npm run docs:generate
+      - name: Verify API documentation generation
+        run: npm run docs:generated:check
 
-      - name: Verify generated documentation is committed
-        run: git diff --exit-code -- libs/media-playback-framework/docs/next/reference/controller.mdx
-
-      - name: Validate Mintlify build
-        run: npm run docs:check
-
-      - name: Check documentation links
-        run: npm run docs:links
+      - name: Validate release exporter syntax
+        run: node --check tools/docs/export-release-docs.mjs
