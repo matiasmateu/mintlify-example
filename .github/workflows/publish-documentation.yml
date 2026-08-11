@@ -1,0 +1,142 @@
+name: Publish released documentation
+run-name: Documentation ${{ inputs.package_version }}${{ inputs.publish_pull_request && ' — publish PR' || ' — dry run' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_version:
+        description: Full Media Playback Framework package version, such as 3.0.0
+        required: true
+        type: string
+      publish_pull_request:
+        description: Push a documentation branch and open a pull request
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-documentation-${{ inputs.package_version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Export and prepare documentation PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: documentation-publication-poc
+    env:
+      MINTLIFY_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Check out source repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install source dependencies
+        run: npm ci
+
+      - name: Validate source and generated API documentation
+        run: |
+          npm run typecheck
+          npm run docs:generated:check
+
+      - name: Export released documentation
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          npm run docs:export-release -- \
+            --version "$PACKAGE_VERSION" \
+            --output .tmp/docs-export/release
+
+      - name: Read verified release metadata
+        id: release
+        run: |
+          manifest='.tmp/docs-export/release/release-manifest.json'
+          printf 'docs-version=%s\n' "$(jq -r '.docsVersion' "$manifest")" >> "$GITHUB_OUTPUT"
+          printf 'package-version=%s\n' "$(jq -r '.packageVersion' "$manifest")" >> "$GITHUB_OUTPUT"
+          printf 'source-commit=%s\n' "$(jq -r '.sourceCommit' "$manifest")" >> "$GITHUB_OUTPUT"
+
+      - name: Create short-lived documentation token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3
+        with:
+          client-id: ${{ vars.DOCS_AUTOMATION_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_AUTOMATION_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: documentation
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check out documentation repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: matiasmateu/documentation
+          ref: main
+          token: ${{ steps.app-token.outputs.token }}
+          path: documentation
+          persist-credentials: false
+
+      - name: Install documentation dependencies
+        run: npm ci --prefix documentation
+
+      - name: Import and validate the release
+        run: |
+          npm --prefix documentation run docs:import-release -- \
+            "$GITHUB_WORKSPACE/.tmp/docs-export/release"
+          npm --prefix documentation run verify
+          npm --prefix documentation run deps:audit:critical
+
+      - name: Confirm dry run
+        if: ${{ !inputs.publish_pull_request }}
+        env:
+          DOCS_VERSION: ${{ steps.release.outputs.docs-version }}
+          SOURCE_COMMIT: ${{ steps.release.outputs.source-commit }}
+        run: |
+          echo "Dry run passed for documentation v${DOCS_VERSION} from ${SOURCE_COMMIT}."
+          echo 'No branch or pull request was created.'
+
+      - name: Push branch and open pull request
+        if: ${{ inputs.publish_pull_request }}
+        env:
+          DOCS_VERSION: ${{ steps.release.outputs.docs-version }}
+          PACKAGE_VERSION: ${{ steps.release.outputs.package-version }}
+          SOURCE_COMMIT: ${{ steps.release.outputs.source-commit }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          branch="docs/media-playback-framework-v${DOCS_VERSION}"
+          app_user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq '.id')"
+
+          gh auth setup-git
+          if git -C documentation ls-remote --exit-code --heads origin "refs/heads/${branch}"; then
+            echo "Remote branch already exists: ${branch}" >&2
+            exit 1
+          fi
+
+          git -C documentation switch -c "$branch"
+          git -C documentation config user.name "${APP_SLUG}[bot]"
+          git -C documentation config user.email \
+            "${app_user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git -C documentation add docs.json \
+            "libs/media-playback-framework/docs/v${DOCS_VERSION}" \
+            ".github/provenance/media-playback-framework/v${DOCS_VERSION}.json"
+          git -C documentation commit -m \
+            "docs: import framework v${DOCS_VERSION}"
+          git -C documentation push --set-upstream origin "$branch"
+
+          gh pr create \
+            --repo matiasmateu/documentation \
+            --base main \
+            --head "$branch" \
+            --title "docs: import framework v${DOCS_VERSION}" \
+            --body "Imports package ${PACKAGE_VERSION} documentation from source commit ${SOURCE_COMMIT}. The release manifest and checksums were verified before this branch was pushed."
