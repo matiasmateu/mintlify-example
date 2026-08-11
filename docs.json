@@ -150,6 +150,27 @@
         ]
       },
       {
+        "tab": "Features",
+        "icon": "sparkles",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["docs/features/overview"]
+          },
+          {
+            "group": "Playback features",
+            "pages": [
+              "docs/features/mark-as-played",
+              "docs/features/play-by-play"
+            ]
+          },
+          {
+            "group": "Monetization",
+            "pages": ["docs/features/ads"]
+          }
+        ]
+      },
+      {
         "tab": "Team Resources",
         "icon": "users",
         "groups": [

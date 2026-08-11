@@ -1,0 +1,2 @@
+# Local generation, export, and validation artifacts are never site content.
+.tmp/
